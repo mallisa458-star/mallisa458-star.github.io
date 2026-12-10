@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฝึกเก่ง ต้นแบบทดลองใช้</title>
+<meta name="claude:search" content="ต้นแบบแอปสำหรับครูที่กดใช้งานได้ทั้งระบบ เลือกเทมเพลตใบงาน แก้โจทย์ ดูใบงาน A4 พร้อมเฉลย เปิดเกมแข่งเป็นทีมบนจอห้องเรียน ซื้อชุดใบงานและเกม และจำลองการจ่ายเงิน หน้าตาเหมือนแอปมือถือโทนน้ำเงินเหลือง คล้ายเว็บสร้างใบงานหรือ Wordwall สำหรับหลักสูตรไทย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Sarabun:wght@400;500&family=Itim&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly classroom tool; IDEA a teacher's printable worksheet kit; PICTURE the live app itself;
+   COLOUR school blue #1D4ED8, chalk yellow #FFC93C, white; TYPE Mitr titles, Noto Sans Thai body, Sarabun/Itim on paper;
+   LAYOUT one phone-width column, A4 sheets scaled to fit */
+:root{color-scheme:light;--b:#1D4ED8;--y:#FFC93C;--ink:#1F2937;--mut:#4B5563;--line:#E5E7EB;--bg:#F1F5F9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans Thai',sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+h1,h2,.t{font-family:'Mitr',sans-serif;font-weight:500;margin:0;line-height:1.3}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#F8FAFC;position:relative;padding-bottom:84px}
+.wide #app{max-width:1100px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.pad{padding:16px;display:flex;flex-direction:column;gap:14px}
+.btn{min-height:48px;border-radius:14px;border:0;background:var(--b);color:#fff;padding:0 18px;font-family:'Mitr',sans-serif;font-size:17px}
+.btn.y{background:var(--y);color:#422800}.btn.o{background:#fff;color:var(--b);border:1px solid var(--b)}.btn.g{background:#06C755}
+.btn.s{min-height:40px;font-size:14px;border-radius:10px;padding:0 12px;font-family:inherit}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #D1D5DB;background:#fff;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--b);color:#fff;border-color:var(--b)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.sb{justify-content:space-between}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.mut{color:var(--mut);font-size:14px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:0;background:none;min-height:60px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut)}
+.nav button.on{color:var(--b)}.nav svg{width:22px;height:22px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;text-align:center}
+.sheetwrap{background:#CBD5E1;border-radius:12px;padding:10px;overflow:hidden}
+.sheet{width:794px;height:1123px;background:#fff;transform-origin:top left;font-family:'Sarabun',sans-serif;color:#111827;padding:48px 56px;display:flex;flex-direction:column;gap:16px;position:relative}
+.lock{position:absolute;inset:0;background:rgba(255,255,255,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:8px}
+input[type=text]{height:46px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;font-size:16px;width:100%;background:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="pad"><h1>ฝึกเก่ง</h1><p class="mut">กำลังเปิดต้นแบบ…</p></div></div>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = { scr: 'home', hist: [], member: false, subj: 'ทั้งหมด', type: 0, look: 0, school: 'โรงเรียนบ้านตัวอย่าง', teacher: 'ครูสมใจ', grade: 'ป.1', count: 8, unique: true, seed: 1, answers: false, qs: null, lib: [['บวกเลข ป.1/2 สัปดาห์ที่ 3', 'เติมคำตอบ · 32 ชุดไม่ซ้ำ']], owned: [], pay: null, game: { q: 0, red: 0, blue: 0, shown: false }, freeG: 'ทั้งหมด', shopTab: 0, agree: true, from: null };
+const T = [
+['เติมคำตอบ', 'คณิต', 'lines', 'เติมคำตอบให้ถูกต้อง', 'add'], ['วงกลมคำตอบ', 'คณิต', 'circles', 'วงกลมล้อมรอบคำตอบที่ถูกต้อง', 'add'], ['จับคู่', 'คณิต', 'match', 'โยงเส้นจับคู่โจทย์กับคำตอบ', 'add'],
+['บวกสามจำนวน', 'คณิต', 'lines', 'หาผลบวกแล้วเขียนคำตอบลงในช่องว่าง', 'add3'], ['โจทย์ปัญหา', 'คณิต', 'word', 'อ่านโจทย์ เขียนประโยคสัญลักษณ์และคำตอบ', 'word'], ['นับภาพเติมจำนวน', 'คณิต', 'count', 'นับจำนวนจุดแล้วเขียนตัวเลข', 'count'],
+['เขาวงกต', 'คณิต', 'maze', 'ลากเส้นพากระต่ายไปหาแครอท', 'maze'], ['ลบเลข', 'คณิต', 'lines', 'หาผลลบแล้วเติมคำตอบ', 'sub'],
+['ฝึกเขียน ก-ฮ', 'ภาษาไทย', 'trace', 'เขียนพยัญชนะตามรอย', 'thaiT'], ['เติมสระ', 'ภาษาไทย', 'lines', 'เติมสระให้เป็นคำที่ถูกต้อง', 'vowel'], ['จับคู่คำ', 'ภาษาไทย', 'match', 'โยงเส้นจับคู่คำที่ความหมายเหมือนกัน', 'thaiM'], ['เรียงคำเป็นประโยค', 'ภาษาไทย', 'word', 'เรียงคำให้เป็นประโยคที่ถูกต้อง', 'order'],
+['Trace A–Z', 'อังกฤษ', 'trace', 'Trace the letters', 'engT'], ['จับคู่คำศัพท์', 'อังกฤษ', 'match', 'Match the words with the meaning', 'engM'], ['เติมตัวอักษร', 'อังกฤษ', 'lines', 'Fill in the missing letter', 'engF']];
+const L = [['ขาวดำ', '#FFFFFF', '#111827', 'solid'], ['การ์ตูน', '#FFE8A3', '#B45309', 'solid'], ['ลอยกระทง', '#DBEAFE', '#1D4ED8', 'dashed'], ['ดอกไม้', '#FCE7F3', '#BE185D', 'dotted'], ['สงกรานต์', '#CFFAFE', '#0E7490', 'dashed'], ['วันเด็ก', '#DCFCE7', '#15803D', 'dotted']];
+const SHEETS = [['ฝึกเขียน ก-ฮ ตามรอย', 'อนุบาล', 8], ['นับภาพเติมจำนวน', 'อนุบาล', 5], ['เขาวงกต', 'อนุบาล', 6], ['บวกเลขไม่เกิน 10', 'ป.1', 0], ['เติมสระ', 'ป.1', 9], ['Trace A–Z', 'ป.1', 12], ['ลบเลข', 'ป.2', 7], ['เรียงคำเป็นประโยค', 'ป.2', 11], ['จับคู่คำศัพท์', 'ป.3', 13]];
+const PACKS = [['ชุดวันสำคัญเทอม 2', '24 ใบ · อนุบาล–ป.3', 79, '#FFE8A3', '#6B4A00', 'ใบงาน'], ['ชุดทบทวนก่อนสอบ ป.1', '30 ใบ · คณิต + ไทย', 99, '#DBEAFE', '#1E3A8A', 'ใบงาน'], ['ชุดระบายสีสัตว์ป่า', '20 ภาพวาดใหม่', 49, '#DCFCE7', '#166534', 'ใบงาน'],
+['แข่งรถบวกเลข', 'ป.1–2 · จอห้องเรียน · 2 ทีม', 59, '#2563EB', '#FFFFFF', 'เกม'], ['ล่าสมบัติสระไทย', 'ป.1 · 8 ด่าน', 79, '#D97706', '#FFFFFF', 'เกม'], ['ชักเย่อสูตรคูณ', 'ป.2–3 · แม่ 2–12', 69, '#7C3AED', '#FFFFFF', 'เกม']];
+const freeRank = (i) => T.filter((t, j) => t[1] === T[i][1] && j < i).length;
+const locked = (i) => !S.member && freeRank(i) > 1;
+let rs = 1; const rnd = (m) => { rs = (rs * 9301 + 49297) % 233280; return Math.floor(rs / 233280 * m); };
+function gen(kind, n, seed) {
+rs = seed * 7919 + kind.length * 31; const out = [];
+for (let i = 0; i < n; i++) {
+if (kind === 'add') { const a = rnd(9) + 1, b = rnd(10 - a) + (a === 10 ? 0 : 0); const bb = Math.max(1, Math.min(10 - a, b)); out.push({ q: a + ' + ' + bb, a: a + bb, opts: [a + bb, a + bb + 1, Math.max(0, a + bb - 2)].sort(() => rnd(3) - 1) }); }
+else if (kind === 'sub') { const a = rnd(9) + 2, b = rnd(a) ; out.push({ q: a + ' − ' + b, a: a - b }); }
+else if (kind === 'add3') { const a = rnd(4), b = rnd(4), c = rnd(10 - a - b); out.push({ q: a + ' + ' + b + ' + ' + c, a: a + b + c }); }
+else if (kind === 'count') { const a = rnd(8) + 2; out.push({ q: a, a }); }
+else break;
+}
+if (kind === 'word') return [{ q: 'น้องมีดินสอ 4 แท่ง แม่ให้เพิ่มอีก 3 แท่ง น้องมีดินสอทั้งหมดกี่แท่ง', a: '4 + 3 = 7', u: 'แท่ง', v: '7' }, { q: 'ในสวนมีไก่ 5 ตัว มีเป็ด 2 ตัว รวมกันกี่ตัว', a: '5 + 2 = 7', u: 'ตัว', v: '7' }, { q: 'มีส้ม 9 ผล กินไป 3 ผล เหลือกี่ผล', a: '9 − 3 = 6', u: 'ผล', v: '6' }].slice(0, Math.min(3, n));
+if (kind === 'order') return [{ q: 'ปลา / กิน / แมว', a: 'แมวกินปลา' }, { q: 'โรงเรียน / ไป / ฉัน', a: 'ฉันไปโรงเรียน' }, { q: 'สวย / ดอกไม้ / มาก', a: 'ดอกไม้สวยมาก' }].slice(0, Math.min(3, n));
+if (kind === 'vowel') return [['ก_', 'กา'], ['ม_', 'มี'], ['ป_', 'ปู'], ['ต_', 'ตา'], ['ห_', 'หู'], ['ง_', 'งู'], ['ข_', 'ขา'], ['ผ_', 'ผี']].slice(0, n).map(x => ({ q: x[0], a: x[1] }));
+if (kind === 'engF') return [['c_t', 'cat'], ['do_', 'dog'], ['_ish', 'fish'], ['b_rd', 'bird'], ['du_k', 'duck'], ['co_', 'cow'], ['_ig', 'pig'], ['ra_bit', 'rabbit']].slice(0, n).map(x => ({ q: x[0], a: x[1] }));
+if (kind === 'thaiM') return [['ใหญ่', 'โต'], ['เล็ก', 'จิ๋ว'], ['เร็ว', 'ไว'], ['สวย', 'งาม']].map(x => ({ q: x[0], a: x[1] }));
+if (kind === 'engM') return [['cat', 'แมว'], ['dog', 'หมา'], ['fish', 'ปลา'], ['bird', 'นก']].map(x => ({ q: x[0], a: x[1] }));
+if (kind === 'thaiT') return ['ก', 'ข', 'ค', 'ง'].map(x => ({ q: x }));
+if (kind === 'engT') return ['A', 'B', 'C', 'D'].map(x => ({ q: x }));
+return out;
+}
+const qsNow = () => { if (!S.qs) S.qs = gen(T[S.type][4], S.count, S.seed); return S.qs; };
+const resetQs = () => { S.qs = null; };
+const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr); S.scr = scr; window.scrollTo(0, 0); render(); };
+const back = () => { S.scr = S.hist.pop() || 'home'; render(); };
+let tt; const toast = (m) => { clearTimeout(tt); let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = m; tt = setTimeout(() => el.remove(), 2600); };
+const top = (title, right = '') => `<div class="top"><button class="chip" data-a="back" aria-label="ย้อนกลับ">‹</button><span class="t" style="font-size:18px;flex:1">${title}</span>${right}</div>`;
+const ico = { home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>', tpl: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', game: '<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/>', shop: '<path d="M4 7h16l-1 13H5zM9 7a3 3 0 016 0"/>', lib: '<path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4 1-3 14-4-1z"/>' };
+const nav = (on) => `<nav class="nav" aria-label="เมนูหลัก">${[['teacher', 'หน้าหลัก', 'home'], ['templates', 'สร้างใบงาน', 'tpl'], ['classroom', 'เกมในห้อง', 'game'], ['shop', 'ร้าน', 'shop'], ['library', 'คลัง', 'lib']].map(n => `<button data-go="${n[0]}" class="${on === n[0] ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${ico[n[2]]}</svg>${n[1]}</button>`).join('')}</nav>`;
+const QR = (n) => { const p = '1110111100100110101111011010010110111001011101111'; return `<div role="img" aria-label="QR เฉลย" style="width:${n}px;height:${n}px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:5px;border:1.5px solid #111827;border-radius:4px;flex:none">${p.split('').map(b => `<span style="background:${b === '1' ? '#111827' : '#fff'}"></span>`).join('')}</div>`; };
+
+function sheetHTML(ti, opts = {}) {
+const t = T[ti], kind = t[2], lk = L[opts.look ?? S.look], ans = opts.answers, ink = ans ? '#B91C1C' : '#111827';
+const qs = opts.qs || gen(t[4], 8, 3);
+const blank = (v, w = 70) => `<span style="display:inline-block;min-width:${w}px;border-bottom:1.5px solid #111827;text-align:center;font-family:Itim;color:${ink}">${ans ? esc(v) : '&nbsp;'}</span>`;
+let body = '';
+if (kind === 'lines') body = `<div style="border:2.5px dashed ${lk[2]};border-radius:20px;padding:20px 26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px">${qs.map((q, i) => `<div style="font-family:Itim;font-size:30px">${i + 1}) ${esc(q.q)} = ${blank(q.a)}</div>`).join('')}</div>`;
+else if (kind === 'circles') body = `<div style="display:flex;flex-direction:column;gap:18px">${qs.map((q, i) => `<div style="display:flex;align-items:center;gap:16px;font-family:Itim;font-size:30px"><span style="width:190px">${i + 1}) ${esc(q.q)} =</span>${(q.opts || [q.a, q.a + 1, q.a + 2]).map(o => `<span style="width:58px;height:58px;border-radius:29px;border:2.5px solid ${ans && o === q.a ? '#B91C1C' : '#9CA3AF'};display:flex;align-items:center;justify-content:center">${o}</span>`).join('')}</div>`).join('')}</div>`;
+else if (kind === 'match') { const qq = qs.slice(0, 5), rr = qq.map(q => q.a).slice().reverse(); body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:26px 160px;font-family:Itim;font-size:30px;padding:10px 20px">${qq.map((q, i) => `<span style="display:flex;justify-content:space-between;border:2px solid ${lk[2]};border-radius:14px;padding:8px 16px">${esc(q.q)}<b style="font-weight:400">●</b></span><span style="display:flex;gap:16px;border:2px solid ${lk[2]};border-radius:14px;padding:8px 16px"><b style="font-weight:400">●</b>${esc(rr[i])}</span>`).join('')}</div>${ans ? '<p style="margin:0;color:#B91C1C;font-size:16px">เฉลย: ' + qq.map(q => esc(q.q) + ' → ' + esc(q.a)).join(' · ') + '</p>' : ''}`; }
+else if (kind === 'trace') body = `<div style="display:flex;flex-direction:column;gap:14px">${qs.map(q => `<div style="display:flex;justify-content:space-between;border-top:2px solid #6B7280;border-bottom:2px solid #6B7280;padding:4px 10px;font-family:Itim;font-size:88px;line-height:1.15">${'<span style="color:#111827">' + esc(q.q) + '</span>' + Array(5).fill('<span style="color:#fff;-webkit-text-stroke:2px #9CA3AF">' + esc(q.q) + '</span>').join('')}</div>`).join('')}</div>`;
+else if (kind === 'count') body = `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px">${qs.slice(0, 8).map((q, i) => `<div style="border:2px solid ${lk[2]};border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-wrap:wrap;gap:8px">${Array(q.a).fill('<span style="width:24px;height:24px;border-radius:12px;border:2.5px solid #111827"></span>').join('')}</div><span style="font-family:Itim;font-size:26px">${i + 1}) มีทั้งหมด ${blank(q.a, 60)} จุด</span></div>`).join('')}</div>`;
+else if (kind === 'word') body = `<div style="display:flex;flex-direction:column;gap:26px">${qs.map((q, i) => `<div style="display:flex;flex-direction:column;gap:12px;font-size:21px"><span>${i + 1}) ${esc(q.q)}</span>${q.u ? `<span>ประโยคสัญลักษณ์ ${blank(q.a, 200)} &nbsp; ตอบ ${blank(q.v, 80)} ${q.u}</span>` : `<span>ตอบ ${blank(q.a, 320)}</span>`}</div>`).join('')}</div>`;
+else body = `<div style="display:flex;justify-content:center;padding:20px"><svg width="560" height="440" viewBox="0 0 160 126" aria-hidden="true"><path d="M4 4H156V122H4Z M4 30H120 M40 30V96 M40 96H130 M80 4V64 M120 64V122 M130 96V64 M4 64H24 M60 64V96" fill="none" stroke="#111827" stroke-width="3"/><circle cx="16" cy="17" r="6" fill="none" stroke="#111827" stroke-width="2"/><path d="M146 108l4-8 4 8z" fill="none" stroke="#111827" stroke-width="2"/>${ans ? '<path d="M16 17H140V44H60V80H140V110H148" fill="none" stroke="#B91C1C" stroke-width="2.5" stroke-dasharray="4 3"/>' : ''}</svg></div>`;
+return `<div class="sheet" style="border:6px ${lk[3]} ${lk[0] === 'ขาวดำ' ? '#fff' : lk[2]}">
+<div style="display:flex;gap:12px;font-size:17px"><span style="flex:1">ชื่อ ${ans ? '<span style="color:#B91C1C">(ฉบับเฉลยสำหรับครู)</span>' : '..........................................................'}</span><span>ชั้น ${esc(S.grade)}</span><span>เลขที่ ..........</span></div>
+<div style="display:flex;gap:16px;align-items:center;border-bottom:3px solid ${lk[2]};padding-bottom:12px"><svg width="64" height="64" viewBox="0 0 72 72" aria-hidden="true" style="flex:none"><circle cx="36" cy="38" r="26" fill="${lk[1]}" stroke="#111827" stroke-width="2.5"/><circle cx="27" cy="38" r="3" fill="#111827"/><circle cx="45" cy="38" r="3" fill="#111827"/><path d="M28 48 Q36 55 44 48" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/><path d="M16 28 Q36 6 56 28" fill="none" stroke="#111827" stroke-width="2.5"/></svg>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">${esc(opts.school ?? S.school)} · ${esc(t[1])} · ${esc(S.teacher)}</span><span style="font-family:Itim;font-size:32px;line-height:1.2;color:${lk[2] === '#FFFFFF' ? '#111827' : '#111827'}">${ans ? 'เฉลย ' : ''}ใบงาน${esc(t[0])}</span><span style="font-size:16px">คำชี้แจง : ${esc(t[3])}</span></div>
+<div style="width:96px;border:2px solid #111827;border-radius:10px;text-align:center;padding:6px;flex:none"><div style="font-size:13px">คะแนน</div><div style="font-family:Itim;font-size:24px;color:${ink}">${ans ? 'เต็ม' : '____'}</div></div></div>
+${body}
+<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1.5px solid #9CA3AF;padding-top:10px">
+<div style="display:flex;gap:10px;align-items:center">${QR(64)}<span style="font-size:13px;line-height:1.4">สแกนดูเฉลย<br>และวิธีคิด</span></div>
+<span style="font-size:14px">ลงชื่อ ........................ ครูผู้สอน</span>
+<span style="font-size:12px;color:#4B5563">${opts.wm ? 'ฝึกเก่ง · ฉบับฟรี' : 'ฝึกเก่ง'}</span></div>
+${opts.wm ? '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="font-family:Mitr;font-size:96px;color:rgba(29,78,216,.08);transform:rotate(-28deg)">ฝึกเก่ง ฉบับฟรี</span></div>' : ''}</div>`;
+}
+const sheetBox = (html, id) => `<div class="sheetwrap"><div class="fit" id="${id}" style="position:relative">${html}</div></div>`;
+function fitSheets() { document.querySelectorAll('.fit').forEach(f => { const w = f.parentElement.clientWidth - 20, k = Math.min(1, w / 794), sh = f.querySelector('.sheet'); if (!sh) return; sh.style.transform = `scale(${k})`; f.style.height = (1123 * k) + 'px'; f.style.width = (794 * k) + 'px'; }); }
+
+const V = {
+home: () => `<div style="background:var(--b);color:#fff;padding:22px 18px 26px;display:flex;flex-direction:column;gap:14px">
+<div class="row sb"><span class="t" style="font-size:24px">ฝึกเก่ง</span><button class="chip" data-go="free" style="background:transparent;color:#fff;border-color:#93C5FD">ใบงานฟรี</button></div>
+<h1 style="font-size:30px">ใบงานและเกมสอน ตรงตัวชี้วัด พร้อมใช้ในคลิกเดียว</h1>
+<p style="margin:0;color:#DBEAFE">สำหรับครูอนุบาลถึง ป.3 เลือกเรื่อง เลือกเทมเพลต แล้วพิมพ์ใบงานพร้อมเฉลย หรือเปิดเกมบนจอในห้องได้ทันที</p>
+<button class="btn y" data-go="login">เริ่มใช้ฟรี</button></div>
+<div class="pad"><span class="t" style="font-size:20px">ครูได้อะไรบ้าง</span>
+${[['ตัวสร้างใบงาน 15 แบบ', 'สุ่มโจทย์ไม่ซ้ำกันทุกคน พร้อมเฉลยแยกหน้า'], ['เกมบนจอห้องเรียน', 'แข่งเป็นทีม เด็กไม่ต้องมีมือถือ'], ['QR ดูเฉลยบนทุกใบ', 'นักเรียนหรือผู้ปกครองสแกนตรวจเองได้'], ['ร้านชุดพิเศษ', 'ชุดวันสำคัญ ชุดทบทวน และเกมแข่งขัน']].map(f => `<div class="card"><div class="t" style="font-size:17px;color:var(--b)">${f[0]}</div><div class="mut">${f[1]}</div></div>`).join('')}
+<div class="card" style="background:#EFF6FF;border-color:#BFDBFE"><div class="t" style="font-size:17px">ราคาสมาชิกครู 49 บาท/เดือน</div><div class="mut">หรือ 490 บาท/ปี · เริ่มใช้ฟรีได้ก่อน</div></div>
+<p class="mut" style="text-align:center">ต้นแบบทดลอง · การล็อกอิน การจ่ายเงิน และการพิมพ์เป็นการจำลอง</p></div>`,
+free: () => { const gs = ['ทั้งหมด', 'อนุบาล', 'ป.1', 'ป.2', 'ป.3']; const list = SHEETS.filter(s => S.freeG === 'ทั้งหมด' || s[1] === S.freeG);
+return top('ใบงานฟรี') + `<div class="pad"><p class="mut" style="margin:0">ดาวน์โหลดฟรี ไม่ต้องสมัคร มีลายน้ำ</p><div class="scroll">${gs.map(g => `<button class="chip ${g === S.freeG ? 'on' : ''}" data-a="freeG" data-v="${g}">${g}</button>`).join('')}</div>
+<div class="g2">${list.map(s => `<button class="card" data-a="openFree" data-v="${s[2]}" style="text-align:left;display:flex;flex-direction:column;gap:4px"><span style="height:80px;border-radius:10px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-family:Itim;font-size:30px;color:var(--b)" aria-hidden="true">${esc(T[s[2]][0].slice(0, 2))}</span><span style="font-weight:500">${esc(s[0])}</span><span class="mut">${s[1]} · มีเฉลย</span></button>`).join('')}</div>
+<div class="card" style="background:var(--b);color:#fff;border:0"><div class="t" style="font-size:18px">เป็นครูใช่ไหม</div><p style="margin:4px 0 10px;color:#DBEAFE">สร้างใบงานไม่ซ้ำกันทุกคน ไม่มีลายน้ำ ใส่ชื่อโรงเรียนได้</p><button class="btn y" data-go="login">เริ่มใช้ฟรี</button></div></div>`; },
+freeView: () => top('ใบงานฟรี') + `<div class="pad">${sheetBox(sheetHTML(S.type, { wm: true, school: 'ใบงานฟรีจากฝึกเก่ง', look: 0 }), 'fv')}<button class="btn" data-a="fakePrint">ดาวน์โหลด PDF</button><button class="btn o" data-go="qr">ลองสแกน QR ดูเฉลย</button></div>`,
+login: () => top('เข้าสู่ระบบ') + `<div class="pad"><div style="background:var(--b);border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff"><span class="t" style="font-size:30px">ฝึกเก่ง</span><span style="color:#DBEAFE">ใบงานและเกมสอนสำหรับครู</span></div>
+<label class="row" style="align-items:flex-start;font-size:15px"><input type="checkbox" id="agree" ${S.agree ? 'checked' : ''} style="width:22px;height:22px;margin-top:3px;flex:none"> <span>ยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว (PDPA)</span></label>
+<button class="btn g" data-a="login">เข้าสู่ระบบด้วย LINE</button><p class="mut" style="text-align:center;margin:0">ไม่ต้องตั้งรหัสผ่าน · ในต้นแบบนี้กดแล้วเข้าระบบทันที</p></div>`,
+teacher: () => `<div class="top"><span class="t" style="font-size:20px;color:var(--b)">ฝึกเก่ง</span><button class="chip" data-a="logout">ออก</button><span class="chip" style="display:inline-flex;align-items:center;${S.member ? 'background:#DCFCE7;color:#166534;border-color:#86EFAC' : ''}">${S.member ? 'สมาชิกครู' : 'ผู้ใช้ฟรี'}</span></div>
+<div class="pad"><h1 style="font-size:24px">สวัสดี ${esc(S.teacher)}</h1><span class="mut">${esc(S.school)} · ${esc(S.grade)}</span>
+<div class="g2"><button class="card" data-go="templates" style="text-align:left;background:var(--b);color:#fff;border:0;min-height:110px"><div class="t" style="font-size:18px">สร้างใบงาน</div><div style="font-size:13px;color:#DBEAFE">15 แบบ · 6 ธีม</div></button>
+<button class="card" data-go="classroom" style="text-align:left;background:var(--y);border:0;min-height:110px;color:#422800"><div class="t" style="font-size:18px">เปิดเกมบนจอ</div><div style="font-size:13px">แข่งเป็นทีมในห้อง</div></button></div>
+<div class="card"><div class="row sb"><span class="t" style="font-size:17px">ใบงานล่าสุด</span><button class="chip" data-go="library">ดูทั้งหมด</button></div>${S.lib.slice(-2).reverse().map(l => `<div style="padding:10px 0;border-top:1px solid var(--line);margin-top:10px"><div style="font-weight:500">${esc(l[0])}</div><div class="mut">${esc(l[1])}</div></div>`).join('')}</div>
+${S.member ? '' : '<div class="card" style="background:#FFF7E0;border-color:#FDE68A"><div class="t" style="font-size:17px">ปลดล็อกทุกเทมเพลต</div><p class="mut" style="margin:4px 0 10px">ไม่มีลายน้ำ พิมพ์ไม่จำกัด ใส่โลโก้โรงเรียน</p><button class="btn y" data-a="buyPlan">สมัคร 49 บาท/เดือน</button></div>'}
+<div class="card"><div class="t" style="font-size:17px">ข้อมูลหัวกระดาษ</div><label class="mut" style="display:block;margin-top:8px">ชื่อโรงเรียน<input type="text" id="school" value="${esc(S.school)}"></label><label class="mut" style="display:block;margin-top:8px">ชื่อครู<input type="text" id="teacher" value="${esc(S.teacher)}"></label></div></div>` + nav('teacher'),
+templates: () => { const list = T.map((t, i) => [t, i]).filter(x => S.subj === 'ทั้งหมด' || x[0][1] === S.subj); const lk = locked(S.type);
+return top('เลือกเทมเพลต', `<button class="chip" data-a="togglePlan" style="font-size:12px">ดูแบบ${S.member ? 'สมาชิก' : 'ฟรี'}</button>`) + `<div class="pad"><div class="scroll">${['ทั้งหมด', 'คณิต', 'ภาษาไทย', 'อังกฤษ'].map(s => `<button class="chip ${s === S.subj ? 'on' : ''}" data-a="subj" data-v="${s}">${s}</button>`).join('')}</div>
+<div style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,58px);grid-auto-columns:124px;gap:8px;overflow-x:auto;padding-bottom:4px">${list.map(([t, i]) => `<button data-a="type" data-v="${i}" style="border-radius:12px;border:1px solid ${i === S.type ? 'var(--b)' : '#D1D5DB'};background:${i === S.type ? 'var(--b)' : '#fff'};color:${i === S.type ? '#fff' : 'var(--ink)'};font-size:13px;line-height:1.3">${esc(t[0])}<br><span style="font-size:11px">${t[1]} · ${locked(i) ? 'สมาชิก' : 'ฟรี'}</span></button>`).join('')}</div>
+<div class="scroll">${L.map((l, i) => `<button class="chip" data-a="look" data-v="${i}" style="background:${l[1]};border:2px solid ${i === S.look ? 'var(--b)' : '#E5E7EB'}">${l[0]}</button>`).join('')}</div>
+<div style="position:relative">${sheetBox(sheetHTML(S.type, { qs: gen(T[S.type][4], 8, 3), wm: !S.member }), 'tp')}${lk ? '<div class="lock"><span class="t" style="font-size:18px">สำหรับสมาชิกครู</span><span class="mut">ผู้ใช้ฟรีใช้ได้วิชาละ 2 แบบ</span></div>' : ''}</div>
+${lk ? '<button class="btn y" data-a="buyPlan">สมัครสมาชิกครู 49 บาท/เดือน</button>' : '<button class="btn" data-a="toEditor">ใช้แบบนี้ · แก้ไขโจทย์</button>'}</div>` + nav('templates'); },
+editor: () => { const qs = qsNow(), editable = qs.length && qs[0] && 'a' in qs[0] && T[S.type][2] !== 'trace';
+return top('แก้ไขก่อนพิมพ์') + `<div class="pad"><div class="card"><div class="t" style="font-size:17px">ใบงาน${esc(T[S.type][0])}</div><div class="mut">${esc(S.school)} · ${esc(S.grade)}</div>
+<div class="row sb" style="margin-top:10px"><span>ชุดไม่ซ้ำกันทุกคน</span><button role="switch" aria-checked="${S.unique}" data-a="unique" style="width:56px;height:32px;border-radius:16px;border:0;background:${S.unique ? 'var(--b)' : '#D1D5DB'};position:relative" aria-label="ชุดไม่ซ้ำกันทุกคน"><span style="position:absolute;top:4px;left:${S.unique ? '28px' : '4px'};width:24px;height:24px;border-radius:12px;background:#fff"></span></button></div>
+${S.unique ? '<div class="mut">พิมพ์ 32 ชุด สำหรับนักเรียน 32 คน พร้อมเฉลยแยกแต่ละชุด</div>' : ''}</div>
+<div class="card"><div class="row sb"><span class="t" style="font-size:17px">โจทย์ ${qs.length} ข้อ</span><div class="row"><button class="chip" data-a="less" aria-label="ลดจำนวนข้อ">−</button><button class="chip" data-a="more" aria-label="เพิ่มจำนวนข้อ">+</button></div></div>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${qs.length ? '' : '<p class="mut" style="margin:0">เขาวงกตสร้างใหม่อัตโนมัติ กดสุ่มเพื่อเปลี่ยนแบบ</p>'}${qs.map((q, i) => `<div class="row"><span class="mut" style="width:24px">${i + 1})</span>${editable ? `<input type="text" data-q="${i}" value="${esc(q.q)}" aria-label="แก้โจทย์ข้อ ${i + 1}" style="height:42px"><span class="mut" style="white-space:nowrap">เฉลย ${esc(q.a)}</span>` : `<span>${esc(q.q)}</span>`}</div>`).join('')}</div>
+<button class="btn o s" data-a="reroll" style="margin-top:12px;width:100%">สุ่มโจทย์ใหม่ทั้งหมด</button></div>
+<button class="btn" data-a="toPrint">ดูตัวอย่างก่อนพิมพ์</button></div>` + nav('templates'); },
+print: () => top('ตัวอย่างก่อนพิมพ์') + `<div class="pad"><div class="row"><button class="chip ${S.answers ? '' : 'on'}" data-a="ans" data-v="0">หน้าโจทย์</button><button class="chip ${S.answers ? 'on' : ''}" data-a="ans" data-v="1">หน้าเฉลย</button></div>
+${sheetBox(sheetHTML(S.type, { qs: qsNow(), answers: S.answers, wm: !S.member }), 'pv')}
+<div class="g2"><button class="btn o" data-a="save">บันทึกในคลัง</button><button class="btn" data-a="fakePrint">พิมพ์ / PDF</button></div><button class="btn o s" data-go="qr">ลองดูหน้าที่ได้จากการสแกน QR</button></div>` + nav('templates'),
+qr: () => { const qs = (S.qs || gen('add', 6, 3)).filter(q => q && 'a' in q).slice(0, 6);
+return top('เฉลยจาก QR') + `<div class="pad"><span class="mut">สแกนจากใบงาน · ไม่ต้องสมัคร</span><h1 style="font-size:22px">เฉลย ใบงาน${esc(T[S.type][0])}</h1>${qs.map((q, i) => `<details class="card"><summary style="cursor:pointer;font-size:17px;min-height:28px">${i + 1}) ${esc(q.q)} = <b style="color:var(--b)">${esc(q.a)}</b></summary><p class="mut" style="margin:8px 0 0">${typeof q.a === 'number' ? 'ลองนับนิ้ว หรือวาดจุดแล้วนับรวม จะได้ ' + q.a : 'คำตอบที่ถูกคือ ' + esc(q.a)}</p></details>`).join('') || '<p class="mut">ใบงานแบบนี้ไม่มีเฉลยเป็นข้อ ๆ</p>'}<button class="chip" data-a="report">แจ้งเฉลยหรือโจทย์ผิด</button></div>`; },
+classroom: () => { const G = [[3, 4, [6, 7, 8, 5]], [2, 5, [7, 6, 9, 4]], [4, 4, [9, 8, 6, 7]], [6, 3, [8, 9, 10, 7]], [5, 5, [10, 9, 11, 8]]], g = S.game;
+if (g.q >= G.length) return top('เกมบนจอห้องเรียน') + `<div class="pad" style="align-items:center;text-align:center"><h1 style="font-size:30px">จบเกม</h1><div class="g2" style="width:100%"><div class="card" style="background:#DC2626;color:#fff;border:0"><div class="t">ทีมแดง</div><div class="t" style="font-size:48px">${g.red}</div></div><div class="card" style="background:#2563EB;color:#fff;border:0"><div class="t">ทีมฟ้า</div><div class="t" style="font-size:48px">${g.blue}</div></div></div><p class="t" style="font-size:22px">${g.red === g.blue ? 'เสมอกัน' : (g.red > g.blue ? 'ทีมแดงชนะ' : 'ทีมฟ้าชนะ')}</p><button class="btn" data-a="gameReset">เล่นอีกครั้ง</button></div>` + nav('classroom');
+const [a, b, o] = G[g.q], ans = a + b, cs = ['#E11D48', '#7C3AED', '#0891B2', '#D97706'];
+return `<div style="background:#1E3A8A;color:#fff;min-height:100vh;padding:14px 14px 90px;display:flex;flex-direction:column;gap:14px">
+<div class="row sb"><button class="chip" data-a="back" style="background:transparent;color:#fff;border-color:#93C5FD">‹ ออก</button><span>บวกเลข ป.1 · ข้อ ${g.q + 1}/${G.length}</span><span class="t" style="background:var(--y);color:#422800;padding:4px 12px;border-radius:999px">20 วิ</span></div>
+<div class="g2"><div style="background:#DC2626;border-radius:16px;padding:10px;text-align:center"><div class="t">ทีมแดง</div><div class="t" style="font-size:40px">${g.red}</div></div><div style="background:#2563EB;border:2px solid #93C5FD;border-radius:16px;padding:10px;text-align:center"><div class="t">ทีมฟ้า</div><div class="t" style="font-size:40px">${g.blue}</div></div></div>
+<div style="background:#fff;color:#1E3A8A;border-radius:22px;padding:22px;text-align:center"><div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap" aria-hidden="true">${'<span style="width:20px;height:20px;border-radius:10px;background:#FF8A65"></span>'.repeat(a)}<span style="width:12px"></span>${'<span style="width:20px;height:20px;border-radius:10px;background:#7DD3A8"></span>'.repeat(b)}</div><div class="t" style="font-size:64px">${a} + ${b} = ?</div></div>
+<div class="g2">${o.map((v, i) => `<button data-a="gPick" style="min-height:88px;border-radius:18px;border:4px solid ${g.shown && v === ans ? '#fff' : 'transparent'};background:${cs[i]};color:#fff;font-family:Mitr;font-size:44px;opacity:${g.shown && v !== ans ? .35 : 1}">${v}</button>`).join('')}</div>
+${g.shown ? `<div class="row wrap" style="justify-content:center"><span>ทีมไหนตอบถูก</span><button class="btn" data-a="gRed" style="background:#DC2626">+1 แดง</button><button class="btn" data-a="gBlue" style="background:#2563EB;border:2px solid #93C5FD">+1 ฟ้า</button><button class="btn o" data-a="gNext" style="background:transparent;color:#fff;border-color:#fff">ข้าม</button></div>` : '<p style="text-align:center;color:#BFDBFE;margin:0">ครูแตะคำตอบเพื่อเฉลย</p>'}</div>` + nav('classroom'); },
+shop: () => { const tab = S.shopTab === 0 ? 'ใบงาน' : 'เกม';
+return `<div class="top"><span class="t" style="font-size:20px">ร้าน</span></div><div class="pad"><div class="g2" style="background:#E5E7EB;padding:4px;border-radius:14px;gap:4px">${['ชุดใบงาน', 'ชุดเกม'].map((n, i) => `<button data-a="shopTab" data-v="${i}" style="min-height:44px;border:0;border-radius:11px;background:${S.shopTab === i ? '#fff' : 'transparent'}">${n}</button>`).join('')}</div>
+${PACKS.map((p, i) => [p, i]).filter(x => x[0][5] === tab).map(([p, i]) => { const has = S.owned.includes(i); return `<div class="card row"><div style="width:72px;height:80px;flex:none;border-radius:12px;background:${p[3]};color:${p[4]};display:flex;align-items:center;justify-content:center;text-align:center;font-family:Mitr;font-size:13px;padding:6px">${p[5]}</div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">${esc(p[0])}</span><span class="mut">${esc(p[1])}</span><div class="row sb" style="margin-top:6px"><span class="t">${has ? '' : p[2] + ' ฿'}</span>${has ? `<button class="btn o s" data-a="${p[5] === 'เกม' ? 'openGame' : 'openPack'}">เปิด</button>` : `<button class="btn s" data-a="buyPack" data-v="${i}">ซื้อ</button>`}</div></div></div>`; }).join('')}
+<p class="mut" style="text-align:center">ชื่อชุดและราคาเป็นตัวอย่าง</p></div>` + nav('shop'); },
+library: () => `<div class="top"><span class="t" style="font-size:20px">คลังของฉัน</span></div><div class="pad"><span class="t" style="font-size:17px">ใบงานที่บันทึก</span>${S.lib.slice().reverse().map(l => `<div class="card row sb"><div><div style="font-weight:500">${esc(l[0])}</div><div class="mut">${esc(l[1])}</div></div><button class="btn s" data-go="print">พิมพ์</button></div>`).join('')}
+<span class="t" style="font-size:17px">ที่ซื้อแล้ว</span>${S.owned.length ? S.owned.map(i => `<div class="card"><div style="font-weight:500">${esc(PACKS[i][0])}</div><div class="mut">${PACKS[i][5]} · ${esc(PACKS[i][1])}</div></div>`).join('') : '<p class="mut" style="margin:0">ยังไม่มี ลองดูในร้าน</p>'}</div>` + nav('library'),
+pay: () => { const p = S.pay; if (p.done) return top('ชำระเงิน') + `<div class="pad" style="text-align:center;align-items:center"><div style="width:72px;height:72px;border-radius:36px;background:#16A34A;color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center" aria-hidden="true">✓</div><h1 style="font-size:24px">ชำระเงินแล้ว</h1><p class="mut">${esc(p.name)} · ส่งใบเสร็จไปทาง LINE แล้ว (จำลอง)</p><button class="btn" data-a="payDone" style="width:100%">กลับไปใช้งาน</button></div>`;
+return top('ชำระเงิน') + `<div class="pad">${p.plan ? `<div class="g2">${[['รายเดือน', 49], ['รายปี', 490]].map(x => `<button class="card" data-a="planPick" data-v="${x[1]}" style="border:2px solid ${p.price === x[1] ? 'var(--b)' : 'var(--line)'};text-align:left"><div style="font-weight:500">${x[0]}</div><div class="t" style="font-size:22px">${x[1]} ฿</div></button>`).join('')}</div>` : `<div class="card"><div style="font-weight:500">${esc(p.name)}</div><div class="t" style="font-size:22px">${p.price} ฿</div></div>`}
+<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-weight:500;color:#1E3A8A">สแกนจ่ายด้วย PromptPay</span>${QR(150)}<span class="t" style="font-size:24px">${p.price} บาท</span><span class="mut" style="text-align:center">ระบบเปิดสิทธิ์อัตโนมัติ ไม่ต้องส่งสลิป</span></div>
+<button class="btn" data-a="payNow">จำลอง: จ่ายเงินแล้ว</button></div>`; }
+};
+
+function render() {
+document.body.classList.toggle('wide', false);
+$('#app').innerHTML = V[S.scr]();
+fitSheets();
+}
+const A = {
+back, login: () => { if (!$('#agree').checked) { S.agree = false; toast('ติ๊กยอมรับเงื่อนไขก่อนนะ'); return; } S.hist = []; go('teacher', false); toast('เข้าสู่ระบบด้วย LINE แล้ว (จำลอง)'); },
+freeG: (v) => { S.freeG = v; render(); }, openFree: (v) => { S.type = +v; go('freeView'); },
+subj: (v) => { S.subj = v; S.type = T.findIndex(t => v === 'ทั้งหมด' || t[1] === v); resetQs(); render(); },
+type: (v) => { S.type = +v; resetQs(); render(); }, look: (v) => { S.look = +v; render(); },
+togglePlan: () => { S.member = !S.member; render(); },
+buyPlan: () => { S.pay = { plan: true, name: 'สมาชิกครู', price: 49 }; go('pay'); },
+planPick: (v) => { S.pay.price = +v; S.pay.name = +v === 490 ? 'สมาชิกครู รายปี' : 'สมาชิกครู รายเดือน'; render(); },
+buyPack: (v) => { const p = PACKS[+v]; S.pay = { idx: +v, name: p[0], price: p[2] }; go('pay'); },
+payNow: () => { S.pay.done = true; if (S.pay.plan) S.member = true; else S.owned.push(S.pay.idx); render(); },
+payDone: () => { S.hist.pop(); go(S.pay.plan ? 'templates' : 'shop', false); },
+toEditor: () => { resetQs(); go('editor'); }, toPrint: () => { S.answers = false; go('print'); },
+unique: () => { S.unique = !S.unique; render(); },
+less: () => { S.count = Math.max(3, S.count - 1); resetQs(); render(); }, more: () => { S.count = Math.min(12, S.count + 1); resetQs(); render(); },
+reroll: () => { S.seed++; resetQs(); render(); toast('สุ่มโจทย์ชุดใหม่แล้ว'); },
+ans: (v) => { S.answers = v === '1'; render(); },
+save: () => { S.lib.push(['ใบงาน' + T[S.type][0] + ' ' + S.grade, T[S.type][0] + ' · ' + L[S.look][0] + (S.unique ? ' · ชุดไม่ซ้ำ' : '')]); toast('บันทึกในคลังแล้ว'); },
+fakePrint: () => toast('ในระบบจริงจะเปิดหน้าพิมพ์และบันทึกเป็น PDF'),
+report: () => toast('ส่งเรื่องให้ทีมตรวจแล้ว ขอบคุณค่ะ (จำลอง)'),
+gPick: () => { S.game.shown = true; render(); },
+gRed: () => { S.game.red++; S.game.q++; S.game.shown = false; render(); }, gBlue: () => { S.game.blue++; S.game.q++; S.game.shown = false; render(); },
+gNext: () => { S.game.q++; S.game.shown = false; render(); }, gameReset: () => { S.game = { q: 0, red: 0, blue: 0, shown: false }; render(); },
+logout: () => { S.hist = []; go('home', false); },
+shopTab: (v) => { S.shopTab = +v; render(); }, openGame: () => go('classroom'), openPack: () => toast('เปิดชุดใบงานในคลังแล้ว')
+};
+document.addEventListener('click', (e) => {
+const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'classroom') S.game.shown = false; go(g.dataset.go, !g.closest('.nav')); return; }
+const a = e.target.closest('[data-a]'); if (a && A[a.dataset.a]) A[a.dataset.a](a.dataset.v);
+});
+document.addEventListener('change', (e) => {
+if (e.target.id === 'school') S.school = e.target.value || 'โรงเรียนบ้านตัวอย่าง';
+if (e.target.id === 'teacher') S.teacher = e.target.value || 'ครูสมใจ';
+if (e.target.dataset.q) { const i = +e.target.dataset.q; S.qs[i] = Object.assign({}, S.qs[i], { q: e.target.value }); }
+});
+const ro = new ResizeObserver(() => fitSheets()); ro.observe(document.body);
+render();
+}
+</script>
+</body>
+</html>
