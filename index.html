@@ -6,40 +6,44 @@
 <title>ฝึกเก่ง ต้นแบบทดลองใช้</title>
 <meta name="claude:search" content="ต้นแบบแอปสำหรับครูที่กดใช้งานได้ทั้งระบบ เลือกเทมเพลตใบงาน แก้โจทย์ ดูใบงาน A4 พร้อมเฉลย เปิดเกมแข่งเป็นทีมบนจอห้องเรียน ซื้อชุดใบงานและเกม และจำลองการจ่ายเงิน หน้าตาเหมือนแอปมือถือโทนน้ำเงินเหลือง คล้ายเว็บสร้างใบงานหรือ Wordwall สำหรับหลักสูตรไทย">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Sarabun:wght@400;500&family=Itim&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Noto+Sans+Thai:wght@400;500;600&family=Sarabun:wght@400;500&family=Itim&display=swap" rel="stylesheet">
 <style>
 /* VOICE friendly classroom tool; IDEA a teacher's printable worksheet kit; PICTURE the live app itself;
    COLOUR school blue #1D4ED8, chalk yellow #FFC93C, white; TYPE Mitr titles, Noto Sans Thai body, Sarabun/Itim on paper;
    LAYOUT one phone-width column, A4 sheets scaled to fit */
-:root{color-scheme:light;--b:#1D4ED8;--y:#FFC93C;--ink:#1F2937;--mut:#4B5563;--line:#E5E7EB;--bg:#F1F5F9}
+:root{color-scheme:light;--b:#1D4ED8;--b2:#EEF4FF;--y:#FFC93C;--ink:#101828;--mut:#475467;--line:#E4E7EC;--bg:#F2F4F7}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans Thai',sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
-h1,h2,.t{font-family:'Mitr',sans-serif;font-weight:500;margin:0;line-height:1.3}
-#app{max-width:480px;margin:0 auto;min-height:100vh;background:#F8FAFC;position:relative;padding-bottom:84px}
-.wide #app{max-width:1100px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1,h2,.t{font-family:'Noto Sans Thai',sans-serif;font-weight:600;margin:0;line-height:1.35;letter-spacing:-.01em}
+.logo{font-family:'Mitr',sans-serif;font-weight:500;color:var(--b);display:inline-flex;align-items:center;gap:8px;font-size:20px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#F9FAFB;position:relative;padding-bottom:84px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;min-height:60px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .pad{padding:16px;display:flex;flex-direction:column;gap:14px}
-.btn{min-height:48px;border-radius:14px;border:0;background:var(--b);color:#fff;padding:0 18px;font-family:'Mitr',sans-serif;font-size:17px}
-.btn.y{background:var(--y);color:#422800}.btn.o{background:#fff;color:var(--b);border:1px solid var(--b)}.btn.g{background:#06C755}
-.btn.s{min-height:40px;font-size:14px;border-radius:10px;padding:0 12px;font-family:inherit}
-.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #D1D5DB;background:#fff;font-size:14px;white-space:nowrap}
-.chip.on{background:var(--b);color:#fff;border-color:var(--b)}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.btn{min-height:48px;border-radius:12px;border:0;background:var(--b);color:#fff;padding:0 18px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.y{background:var(--b);color:#fff}.btn.o{background:#fff;color:var(--b);border:1px solid #B2CCFF}.btn.g{background:#06C755}
+.btn.s{min-height:40px;font-size:14px;border-radius:10px;padding:0 12px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #D0D5DD;background:#fff;font-size:14px;white-space:nowrap;color:var(--ink)}
+.chip.on{background:var(--b2);color:var(--b);border-color:var(--b);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.sb{justify-content:space-between}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .mut{color:var(--mut);font-size:14px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:4px 0 -4px}
+.ic{width:40px;height:40px;border-radius:10px;background:var(--b2);color:var(--b);display:inline-flex;align-items:center;justify-content:center;flex:none}.ic svg{width:22px;height:22px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.steps div{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:5px}.steps i{display:block;height:4px;border-radius:2px;background:#D0D5DD}.steps .on{color:var(--b);font-weight:600}.steps .on i,.steps .done i{background:var(--b)}
+.trust{display:flex;flex-wrap:wrap;gap:8px}.trust span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#344054;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
 .nav button{border:0;background:none;min-height:60px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut)}
-.nav button.on{color:var(--b)}.nav svg{width:22px;height:22px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;text-align:center}
-.sheetwrap{background:#CBD5E1;border-radius:12px;padding:10px;overflow:hidden}
+.nav button.on{color:var(--b);font-weight:600}.nav svg{width:22px;height:22px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#101828;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;text-align:center}
+.sheetwrap{background:#E4E7EC;border-radius:12px;padding:10px;overflow:hidden}
 .sheet{width:794px;height:1123px;background:#fff;transform-origin:top left;font-family:'Sarabun',sans-serif;color:#111827;padding:48px 56px;display:flex;flex-direction:column;gap:16px;position:relative}
-.lock{position:absolute;inset:0;background:rgba(255,255,255,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:8px}
-input[type=text]{height:46px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;font-size:16px;width:100%;background:#fff}
+.lock{position:absolute;inset:0;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:8px}
+input[type=text]{height:46px;border:1px solid #D0D5DD;border-radius:10px;padding:0 12px;font-size:16px;width:100%;background:#fff;margin-top:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -96,12 +100,16 @@ const go = (scr, push = true) => { if (push && S.scr !== scr) S.hist.push(S.scr)
 const back = () => { S.scr = S.hist.pop() || 'home'; render(); };
 let tt; const toast = (m) => { clearTimeout(tt); let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = m; tt = setTimeout(() => el.remove(), 2600); };
 const top = (title, right = '') => `<div class="top"><button class="chip" data-a="back" aria-label="ย้อนกลับ">‹</button><span class="t" style="font-size:18px;flex:1">${title}</span>${right}</div>`;
-const ico = { home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>', tpl: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', game: '<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/>', shop: '<path d="M4 7h16l-1 13H5zM9 7a3 3 0 016 0"/>', lib: '<path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4 1-3 14-4-1z"/>' };
+const ico = { home: '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>', tpl: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', game: '<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/>', shop: '<path d="M4 7h16l-1 13H5zM9 7a3 3 0 016 0"/>', lib: '<path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4 1-3 14-4-1z"/>', plus: '<path d="M12 5v14M5 12h14"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>', book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M8 7h7"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>' };
+const I = (k, sz = 22) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg>`;
+const LOGO = `<span class="logo"><span style="width:30px;height:30px;border-radius:8px;background:var(--b);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:16px">ฝ</span>ฝึกเก่ง</span>`;
+const steps = (n) => `<div class="steps" aria-label="ขั้นที่ ${n} จาก 4">${['เลือกเรื่อง', 'เลือกแบบ', 'แก้ไข', 'พิมพ์'].map((x, i) => `<div class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}"><i></i>${i + 1}. ${x}</div>`).join('')}</div>`;
+const trust = `<div class="trust"><span>${I('check', 16)}ตรงตัวชี้วัด</span><span>${I('shield', 16)}ครูตรวจทุกข้อ</span><span>${I('shield', 16)}ข้อมูลตาม PDPA</span></div>`;
 const nav = (on) => `<nav class="nav" aria-label="เมนูหลัก">${[['teacher', 'หน้าหลัก', 'home'], ['templates', 'สร้างใบงาน', 'tpl'], ['classroom', 'เกมในห้อง', 'game'], ['shop', 'ร้าน', 'shop'], ['library', 'คลัง', 'lib']].map(n => `<button data-go="${n[0]}" class="${on === n[0] ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${ico[n[2]]}</svg>${n[1]}</button>`).join('')}</nav>`;
 const QR = (n) => { const p = '1110111100100110101111011010010110111001011101111'; return `<div role="img" aria-label="QR เฉลย" style="width:${n}px;height:${n}px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:5px;border:1.5px solid #111827;border-radius:4px;flex:none">${p.split('').map(b => `<span style="background:${b === '1' ? '#111827' : '#fff'}"></span>`).join('')}</div>`; };
 
 const QRL = (n) => { const p = '1110111101010010101110100010111011101000101110101'; return `<div role="img" aria-label="QR เพิ่มเพื่อน LINE OA ตัวอย่าง" style="width:${n}px;height:${n}px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:6px;border:2px solid #06C755;border-radius:8px;background:#fff;flex:none">${p.split('').map(b => `<span style="background:${b === '1' ? '#065F2B' : '#fff'}"></span>`).join('')}</div>`; };
-const lineCard = () => `<div class="card" style="background:#ECFDF3;border-color:#86EFAC;display:flex;gap:14px;align-items:center"><button data-go="line" aria-label="เปิดหน้าเพิ่มเพื่อน LINE" style="border:0;background:none;padding:0">${QRL(84)}</button><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="t" style="font-size:17px;color:#065F2B">เพิ่ม LINE เพื่อรับใบงานใหม่</span><span class="mut" style="color:#166534">ใบงานใหม่ทุกสัปดาห์ ขอใบงานได้ และถามปัญหาได้</span><button class="btn g s" data-go="line" style="align-self:flex-start">เพิ่มเพื่อน LINE</button></div></div>`;
+const lineCard = () => `<button class="card row" data-go="line" style="text-align:left;width:100%"><span class="ic" style="background:#E7F8EE;color:#06C755">${I('chat')}</span><span style="flex:1"><span style="display:block;font-weight:600">เพิ่ม LINE รับใบงานใหม่ทุกสัปดาห์</span><span class="mut">ขอใบงานและถามปัญหาได้</span></span><span style="color:var(--mut)" aria-hidden="true">›</span></button>`;
 function sheetHTML(ti, opts = {}) {
 const t = T[ti], kind = t[2], lk = L[opts.look ?? S.look], ans = opts.answers, ink = ans ? '#B91C1C' : '#111827';
 const qs = opts.qs || gen(t[4], Math.min(12, CAP[kind]), 3);
@@ -135,42 +143,46 @@ const sheetBox = (html, id) => `<div class="sheetwrap"><div class="fit" id="${id
 function fitSheets() { document.querySelectorAll('.fit').forEach(f => { const w = f.parentElement.clientWidth - 20, k = Math.min(1, w / 794), sh = f.querySelector('.sheet'); if (!sh) return; sh.style.transform = `scale(${k})`; f.style.height = (1123 * k) + 'px'; f.style.width = (794 * k) + 'px'; }); }
 
 const V = {
-home: () => `<div style="background:var(--b);color:#fff;padding:22px 18px 26px;display:flex;flex-direction:column;gap:14px">
-<div class="row sb"><span class="t" style="font-size:24px">ฝึกเก่ง</span><button class="chip" data-go="free" style="background:transparent;color:#fff;border-color:#93C5FD">ใบงานฟรี</button></div>
-<h1 style="font-size:30px">ใบงานและเกมสอน ตรงตัวชี้วัด พร้อมใช้ในคลิกเดียว</h1>
-<p style="margin:0;color:#DBEAFE">สำหรับครูอนุบาลถึง ป.3 เลือกเรื่อง เลือกเทมเพลต แล้วพิมพ์ใบงานพร้อมเฉลย หรือเปิดเกมบนจอในห้องได้ทันที</p>
-<button class="btn y" data-go="login">เริ่มใช้ฟรี</button></div>
-<div class="pad"><span class="t" style="font-size:20px">ครูได้อะไรบ้าง</span>
-${[['ตัวสร้างใบงาน 15 แบบ', 'สุ่มโจทย์ไม่ซ้ำกันทุกคน พร้อมเฉลยแยกหน้า'], ['เกมบนจอห้องเรียน', 'แข่งเป็นทีม เด็กไม่ต้องมีมือถือ'], ['QR ดูเฉลยบนทุกใบ', 'นักเรียนหรือผู้ปกครองสแกนตรวจเองได้'], ['ร้านชุดพิเศษ', 'ชุดวันสำคัญ ชุดทบทวน และเกมแข่งขัน']].map(f => `<div class="card"><div class="t" style="font-size:17px;color:var(--b)">${f[0]}</div><div class="mut">${f[1]}</div></div>`).join('')}
+home: () => `<div class="top">${LOGO}<div class="row"><button class="chip" data-go="free">ใบงานฟรี</button><button class="btn s" data-go="login">เข้าสู่ระบบ</button></div></div>
+<div style="background:#fff;padding:24px 18px 22px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:14px">
+<span style="align-self:flex-start;font-size:13px;font-weight:600;color:var(--b);background:var(--b2);padding:4px 10px;border-radius:999px">สำหรับครูอนุบาล–ป.3</span>
+<h1 style="font-size:28px">ใบงานพร้อมเฉลย ตรงตัวชี้วัด สร้างเสร็จใน 1 นาที</h1>
+<p class="mut" style="margin:0;font-size:16px">เลือกเรื่อง เลือกแบบ แล้วพิมพ์ใบงาน A4 ได้ทันที พร้อมเกมแข่งขันบนจอในห้องเรียน</p>
+<button class="btn" data-go="login" style="width:100%">เริ่มใช้ฟรี</button>${trust}</div>
+<div class="pad"><span class="lbl">ทำงานอย่างไร</span>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">${[['book', 'เลือกเรื่องจากคลังเนื้อหา', 'แยกตามชั้น วิชา หน่วย และตัวชี้วัด'], ['tpl', 'เลือกแบบใบงาน', '15 แบบ เช่น เติมคำ จับคู่ ตามรอย เขาวงกต'], ['print', 'พิมพ์พร้อมเฉลย', 'ชุดไม่ซ้ำกันทุกคน มี QR ดูวิธีคิด']].map((x, i) => `<div class="row" style="align-items:flex-start"><span class="ic">${I(x[0])}</span><span><span style="display:block;font-weight:600">${i + 1}. ${x[1]}</span><span class="mut">${x[2]}</span></span></div>`).join('')}</div>
+<span class="lbl">ใช้ได้มากกว่าใบงาน</span>
+<div class="g2">${[['game', 'เกมในห้องเรียน', 'แข่งเป็นทีมบนจอ'], ['shop', 'ชุดพิเศษ', 'วันสำคัญ ทบทวนก่อนสอบ']].map(x => `<div class="card"><span class="ic">${I(x[0])}</span><div style="font-weight:600;margin-top:8px">${x[1]}</div><div class="mut">${x[2]}</div></div>`).join('')}</div>
+<div class="card row sb"><span><span style="display:block;font-weight:600">สมาชิกครู 49 บาท/เดือน</span><span class="mut">หรือ 490 บาท/ปี · เริ่มใช้ฟรีได้ก่อน</span></span><button class="btn o s" data-go="login">เริ่มฟรี</button></div>
 ${lineCard()}
-<div class="card" style="background:#EFF6FF;border-color:#BFDBFE"><div class="t" style="font-size:17px">ราคาสมาชิกครู 49 บาท/เดือน</div><div class="mut">หรือ 490 บาท/ปี · เริ่มใช้ฟรีได้ก่อน</div></div>
-<p class="mut" style="text-align:center">ต้นแบบทดลอง · การล็อกอิน การจ่ายเงิน และการพิมพ์เป็นการจำลอง</p></div>`,
+<p class="mut" style="text-align:center;font-size:12px">ต้นแบบทดลอง · การล็อกอิน การจ่ายเงิน และการพิมพ์เป็นการจำลอง</p></div>`,
 free: () => { const gs = ['ทั้งหมด', 'อนุบาล', 'ป.1', 'ป.2', 'ป.3']; const list = SHEETS.filter(s => S.freeG === 'ทั้งหมด' || s[1] === S.freeG);
 return top('ใบงานฟรี') + `<div class="pad"><p class="mut" style="margin:0">ดาวน์โหลดฟรี ไม่ต้องสมัคร มีลายน้ำ</p><div class="scroll">${gs.map(g => `<button class="chip ${g === S.freeG ? 'on' : ''}" data-a="freeG" data-v="${g}">${g}</button>`).join('')}</div>
 <div class="g2">${list.map(s => `<button class="card" data-a="openFree" data-v="${s[2]}" style="text-align:left;display:flex;flex-direction:column;gap:4px"><span style="height:80px;border-radius:10px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-family:Itim;font-size:30px;color:var(--b)" aria-hidden="true">${esc(T[s[2]][0].slice(0, 2))}</span><span style="font-weight:500">${esc(s[0])}</span><span class="mut">${s[1]} · มีเฉลย</span></button>`).join('')}</div>
 ${lineCard()}
 <div class="card" style="background:var(--b);color:#fff;border:0"><div class="t" style="font-size:18px">เป็นครูใช่ไหม</div><p style="margin:4px 0 10px;color:#DBEAFE">สร้างใบงานไม่ซ้ำกันทุกคน ไม่มีลายน้ำ ใส่ชื่อโรงเรียนได้</p><button class="btn y" data-go="login">เริ่มใช้ฟรี</button></div></div>`; },
 freeView: () => top('ใบงานฟรี') + `<div class="pad">${sheetBox(sheetHTML(S.type, { wm: true, school: 'ใบงานฟรีจากฝึกเก่ง', look: 0 }), 'fv')}<button class="btn" data-a="fakePrint">ดาวน์โหลด PDF</button><button class="btn o" data-go="qr">ลองสแกน QR ดูเฉลย</button></div>`,
-login: () => top('เข้าสู่ระบบ') + `<div class="pad"><div style="background:var(--b);border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff"><span class="t" style="font-size:30px">ฝึกเก่ง</span><span style="color:#DBEAFE">ใบงานและเกมสอนสำหรับครู</span></div>
+login: () => top('เข้าสู่ระบบ') + `<div class="pad"><div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px">${LOGO}<span class="mut">ใบงานและเกมสอนสำหรับครู</span></div><h1 style="font-size:20px">เข้าสู่ระบบสำหรับครู</h1>
 <label class="row" style="align-items:flex-start;font-size:15px"><input type="checkbox" id="agree" ${S.agree ? 'checked' : ''} style="width:22px;height:22px;margin-top:3px;flex:none"> <span>ยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว (PDPA)</span></label>
-<button class="btn g" data-a="login">เข้าสู่ระบบด้วย LINE</button><p class="mut" style="text-align:center;margin:0">ไม่ต้องตั้งรหัสผ่าน · ในต้นแบบนี้กดแล้วเข้าระบบทันที</p>${lineCard()}</div>`,
-teacher: () => `<div class="top"><span class="t" style="font-size:20px;color:var(--b)">ฝึกเก่ง</span><button class="chip" data-a="logout">ออก</button><span class="chip" style="display:inline-flex;align-items:center;${S.member ? 'background:#DCFCE7;color:#166534;border-color:#86EFAC' : ''}">${S.member ? 'สมาชิกครู' : 'ผู้ใช้ฟรี'}</span></div>
-<div class="pad"><h1 style="font-size:24px">สวัสดี ${esc(S.teacher)}</h1><span class="mut">${esc(S.school)} · ${esc(S.grade)}</span>
-<div class="g2"><button class="card" data-go="templates" style="text-align:left;background:var(--b);color:#fff;border:0;min-height:110px"><div class="t" style="font-size:18px">สร้างใบงาน</div><div style="font-size:13px;color:#DBEAFE">15 แบบ · 6 ธีม</div></button>
-<button class="card" data-go="classroom" style="text-align:left;background:var(--y);border:0;min-height:110px;color:#422800"><div class="t" style="font-size:18px">เปิดเกมบนจอ</div><div style="font-size:13px">แข่งเป็นทีมในห้อง</div></button></div>
-<button class="card row sb" data-go="catalog" style="text-align:left"><span><span class="t" style="font-size:17px;display:block">คลังเนื้อหาตามหมวด</span><span class="mut">อนุบาล–ป.3 · แยกตามวิชา หน่วย และตัวชี้วัด</span></span><span style="color:var(--b);font-size:22px" aria-hidden="true">›</span></button>
-<div class="card"><div class="row sb"><span class="t" style="font-size:17px">ใบงานล่าสุด</span><button class="chip" data-go="library">ดูทั้งหมด</button></div>${S.lib.slice(-2).reverse().map(l => `<div style="padding:10px 0;border-top:1px solid var(--line);margin-top:10px"><div style="font-weight:500">${esc(l[0])}</div><div class="mut">${esc(l[1])}</div></div>`).join('')}</div>
-${S.member ? '' : '<div class="card" style="background:#FFF7E0;border-color:#FDE68A"><div class="t" style="font-size:17px">ปลดล็อกทุกเทมเพลต</div><p class="mut" style="margin:4px 0 10px">ไม่มีลายน้ำ พิมพ์ไม่จำกัด ใส่โลโก้โรงเรียน</p><button class="btn y" data-a="buyPlan">สมัคร 49 บาท/เดือน</button></div>'}
-${lineCard()}
-<div class="card"><div class="t" style="font-size:17px">ข้อมูลหัวกระดาษ</div><label class="mut" style="display:block;margin-top:8px">ชื่อโรงเรียน<input type="text" id="school" value="${esc(S.school)}"></label><label class="mut" style="display:block;margin-top:8px">ชื่อครู<input type="text" id="teacher" value="${esc(S.teacher)}"></label></div></div>` + nav('teacher'),
+<button class="btn g" data-a="login">เข้าสู่ระบบด้วย LINE</button><p class="mut" style="text-align:center;margin:0">ไม่ต้องตั้งรหัสผ่าน · ในต้นแบบนี้กดแล้วเข้าระบบทันที</p>${trust}</div>`,
+teacher: () => `<div class="top">${LOGO}<div class="row"><span class="chip" style="display:inline-flex;align-items:center;${S.member ? 'background:#ECFDF3;color:#067647;border-color:#ABEFC6' : ''}">${S.member ? 'สมาชิกครู' : 'ผู้ใช้ฟรี'}</span><button class="chip" data-a="logout">ออก</button></div></div>
+<div class="pad"><div><h1 style="font-size:22px">สวัสดี ${esc(S.teacher)}</h1><span class="mut">${esc(S.school)} · ${esc(S.grade)}</span></div>
+<div class="card" style="background:var(--b);border:0;color:#fff;display:flex;flex-direction:column;gap:10px;padding:18px"><span style="font-weight:600;font-size:18px">สร้างใบงานใหม่</span><span style="color:#D1E0FF;font-size:14px">4 ขั้นตอน เลือกเรื่อง → เลือกแบบ → แก้ไข → พิมพ์</span><button class="btn" data-go="catalog" style="background:#fff;color:var(--b);width:100%">${I('plus', 20)}เริ่มสร้างใบงาน</button></div>
+<div class="g2">${[['classroom', 'game', 'เกมในห้องเรียน', 'เปิดบนจอ แข่งเป็นทีม'], ['library', 'lib', 'คลังของฉัน', S.lib.length + ' ใบงานที่บันทึก'], ['shop', 'shop', 'ร้านชุดพิเศษ', 'ใบงานและเกม'], ['line', 'chat', 'ขอใบงาน', 'ผ่าน LINE']].map(x => `<button class="card" data-go="${x[0]}" style="text-align:left;display:flex;flex-direction:column;gap:6px"><span class="ic">${I(x[1])}</span><span style="font-weight:600">${x[2]}</span><span class="mut" style="font-size:13px">${x[3]}</span></button>`).join('')}</div>
+<span class="lbl">ใบงานล่าสุด</span>
+<div class="card" style="padding:4px 14px">${S.lib.slice(-3).reverse().map((l, i) => `<button data-go="print" style="display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:12px 0;${i ? 'border-top:1px solid var(--line)' : ''}"><span class="ic" style="width:36px;height:36px">${I('tpl', 18)}</span><span style="flex:1"><span style="display:block;font-weight:600;font-size:15px">${esc(l[0])}</span><span class="mut" style="font-size:13px">${esc(l[1])}</span></span><span style="color:var(--mut)">›</span></button>`).join('')}</div>
+${S.member ? '' : '<div class="card row sb" style="border-color:#B2CCFF;background:var(--b2)"><span><span style="display:block;font-weight:600">ปลดล็อกทุกเทมเพลต</span><span class="mut">ไม่มีลายน้ำ พิมพ์ไม่จำกัด</span></span><button class="btn s" data-a="buyPlan">สมัคร</button></div>'}
+<span class="lbl">ข้อมูลหัวกระดาษ</span>
+<div class="card"><label class="mut" style="display:block">ชื่อโรงเรียน<input type="text" id="school" value="${esc(S.school)}"></label><label class="mut" style="display:block;margin-top:10px">ชื่อครู<input type="text" id="teacher" value="${esc(S.teacher)}"></label></div>
+${trust}</div>` + nav('teacher'),
 templates: () => { const list = T.map((t, i) => [t, i]).filter(x => S.subj === 'ทั้งหมด' || x[0][1] === S.subj); const lk = locked(S.type);
-return top('เลือกเทมเพลต', `<button class="chip" data-a="togglePlan" style="font-size:12px">ดูแบบ${S.member ? 'สมาชิก' : 'ฟรี'}</button>`) + `<div class="pad"><button class="card row sb" data-go="catalog" style="text-align:left;padding:10px 14px"><span><span class="mut" style="display:block;font-size:12px">เรื่องที่เลือก</span><span style="font-weight:500">${S.topic ? esc(S.grade + ' · ' + S.topic) : 'ยังไม่ได้เลือก · เลือกจากคลังเนื้อหา'}</span></span><span style="color:var(--b)">เปลี่ยน ›</span></button><div class="scroll">${['ทั้งหมด', 'คณิต', 'ภาษาไทย', 'อังกฤษ'].map(s => `<button class="chip ${s === S.subj ? 'on' : ''}" data-a="subj" data-v="${s}">${s}</button>`).join('')}</div>
-<div style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,58px);grid-auto-columns:124px;gap:8px;overflow-x:auto;padding-bottom:4px">${list.map(([t, i]) => `<button data-a="type" data-v="${i}" style="border-radius:12px;border:1px solid ${i === S.type ? 'var(--b)' : '#D1D5DB'};background:${i === S.type ? 'var(--b)' : '#fff'};color:${i === S.type ? '#fff' : 'var(--ink)'};font-size:13px;line-height:1.3">${esc(t[0])}<br><span style="font-size:11px">${t[1]} · ${locked(i) ? 'สมาชิก' : 'ฟรี'}</span></button>`).join('')}</div>
-<div class="scroll">${L.map((l, i) => `<button class="chip" data-a="look" data-v="${i}" style="background:${l[1]};border:2px solid ${i === S.look ? 'var(--b)' : '#E5E7EB'}">${l[0]}</button>`).join('')}</div>
+return top('เลือกเทมเพลต', `<button class="chip" data-a="togglePlan" style="font-size:12px">เดโม: ${S.member ? 'สมาชิก' : 'ฟรี'}</button>`) + `<div class="pad">${steps(2)}<button class="card row sb" data-go="catalog" style="text-align:left;padding:10px 14px"><span><span class="mut" style="display:block;font-size:12px">เรื่องที่เลือก</span><span style="font-weight:500">${S.topic ? esc(S.grade + ' · ' + S.topic) : 'ยังไม่ได้เลือก · เลือกจากคลังเนื้อหา'}</span></span><span style="color:var(--b)">เปลี่ยน ›</span></button><div class="scroll">${['ทั้งหมด', 'คณิต', 'ภาษาไทย', 'อังกฤษ'].map(s => `<button class="chip ${s === S.subj ? 'on' : ''}" data-a="subj" data-v="${s}">${s}</button>`).join('')}</div>
+<span class="lbl">แบบใบงาน</span><div style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,58px);grid-auto-columns:124px;gap:8px;overflow-x:auto;padding-bottom:4px">${list.map(([t, i]) => `<button data-a="type" data-v="${i}" style="border-radius:12px;border:${i === S.type ? '2px solid var(--b)' : '1px solid #D0D5DD'};background:${i === S.type ? 'var(--b2)' : '#fff'};color:${i === S.type ? 'var(--b)' : 'var(--ink)'};font-weight:${i === S.type ? 600 : 400};font-size:13px;line-height:1.3">${esc(t[0])}<br><span style="font-size:11px">${t[1]} · ${locked(i) ? 'สมาชิก' : 'ฟรี'}</span></button>`).join('')}</div>
+<span class="lbl">ธีม</span><div class="scroll">${L.map((l, i) => `<button class="chip" data-a="look" data-v="${i}" style="background:${l[1]};border:2px solid ${i === S.look ? 'var(--b)' : '#E5E7EB'}">${l[0]}</button>`).join('')}</div>
 <div style="position:relative">${sheetBox(sheetHTML(S.type, { qs: gen(T[S.type][4], Math.min(12, CAP[T[S.type][2]]), 3), wm: !S.member }), 'tp')}${lk ? '<div class="lock"><span class="t" style="font-size:18px">สำหรับสมาชิกครู</span><span class="mut">ผู้ใช้ฟรีใช้ได้วิชาละ 2 แบบ</span></div>' : ''}</div>
 ${lk ? '<button class="btn y" data-a="buyPlan">สมัครสมาชิกครู 49 บาท/เดือน</button>' : '<button class="btn" data-a="toEditor">ใช้แบบนี้ · แก้ไขโจทย์</button>'}</div>` + nav('templates'); },
 editor: () => { const qs = qsNow(), editable = qs.length && qs[0] && 'a' in qs[0] && T[S.type][2] !== 'trace';
-return top('แก้ไขก่อนพิมพ์') + `<div class="pad"><div class="card"><div class="t" style="font-size:17px">ใบงาน${esc(T[S.type][0])}</div><div class="mut">${esc(S.school)} · ${esc(S.grade)}</div>
+return top('แก้ไขก่อนพิมพ์') + `<div class="pad">${steps(3)}<div class="card"><div class="t" style="font-size:17px">ใบงาน${esc(T[S.type][0])}</div><div class="mut">${esc(S.school)} · ${esc(S.grade)}</div>
 <div class="row sb" style="margin-top:10px"><span>ชุดไม่ซ้ำกันทุกคน</span><button role="switch" aria-checked="${S.unique}" data-a="unique" style="width:56px;height:32px;border-radius:16px;border:0;background:${S.unique ? 'var(--b)' : '#D1D5DB'};position:relative" aria-label="ชุดไม่ซ้ำกันทุกคน"><span style="position:absolute;top:4px;left:${S.unique ? '28px' : '4px'};width:24px;height:24px;border-radius:12px;background:#fff"></span></button></div>
 ${S.unique ? '<div class="mut">พิมพ์ 32 ชุด สำหรับนักเรียน 32 คน พร้อมเฉลยแยกแต่ละชุด</div>' : ''}</div>
 <div class="card"><div class="row sb"><span class="t" style="font-size:17px">โจทย์ ${qs.length} ข้อ</span><div class="row"><button class="chip" data-a="less" aria-label="ลดจำนวนข้อ">−</button><button class="chip" data-a="more" aria-label="เพิ่มจำนวนข้อ">+</button></div></div>
@@ -178,7 +190,7 @@ ${S.unique ? '<div class="mut">พิมพ์ 32 ชุด สำหรับ�
 <button class="btn o s" data-a="reroll" style="margin-top:12px;width:100%">สุ่มโจทย์ใหม่ทั้งหมด</button></div>
 <button class="btn" data-a="toPrint">ดูตัวอย่างก่อนพิมพ์</button></div>` + nav('templates'); },
 print: () => { const nq = qsNow().length, ex = { 'คณิต': 6, 'ภาษาไทย': 11, 'อังกฤษ': 12 }[T[S.type][1]];
-return top('ตัวอย่างก่อนพิมพ์') + `<div class="pad"><div class="card" style="background:#EFF6FF;border-color:#BFDBFE"><div class="t" style="font-size:17px">ชุดนี้ได้อะไรบ้าง</div><div class="mut" style="color:#1E3A8A">แบบฝึกหลัก ${T[S.type][2] === 'maze' ? 'เขาวงกต 1 ภาพ' : T[S.type][2] === 'trace' ? nq + ' ตัวอักษร × 6 ช่อง' : nq + ' ข้อ'} + แบบฝึกเสริม ${ex} ข้อ · 2 หน้า + เฉลยทุกหน้า${S.unique ? ' · 32 ชุดไม่ซ้ำกัน' : ''} · QR ดูวิธีคิด</div></div>
+return top('ตัวอย่างก่อนพิมพ์') + `<div class="pad">${steps(4)}<div class="card" style="background:#EFF6FF;border-color:#BFDBFE"><div class="t" style="font-size:17px">ชุดนี้ได้อะไรบ้าง</div><div class="mut" style="color:#1E3A8A">แบบฝึกหลัก ${T[S.type][2] === 'maze' ? 'เขาวงกต 1 ภาพ' : T[S.type][2] === 'trace' ? nq + ' ตัวอักษร × 6 ช่อง' : nq + ' ข้อ'} + แบบฝึกเสริม ${ex} ข้อ · 2 หน้า + เฉลยทุกหน้า${S.unique ? ' · 32 ชุดไม่ซ้ำกัน' : ''} · QR ดูวิธีคิด</div></div>
 <div class="row wrap"><button class="chip ${S.page === 0 ? 'on' : ''}" data-a="page" data-v="0">หน้า 1 แบบฝึกหลัก</button><button class="chip ${S.page === 1 ? 'on' : ''}" data-a="page" data-v="1">หน้า 2 แบบฝึกเสริม</button></div><div class="row"><button class="chip ${S.answers ? '' : 'on'}" data-a="ans" data-v="0">หน้าโจทย์</button><button class="chip ${S.answers ? 'on' : ''}" data-a="ans" data-v="1">หน้าเฉลย</button></div>
 ${sheetBox(sheetHTML(S.type, { qs: qsNow(), answers: S.answers, wm: !S.member, page: S.page, seed: S.seed }), 'pv')}
 <div class="g2"><button class="btn o" data-a="save">บันทึกในคลัง</button><button class="btn" data-a="fakePrint">พิมพ์ / PDF</button></div><button class="btn o s" data-go="qr">ลองดูหน้าที่ได้จากการสแกน QR</button></div>` + nav('templates'); },
@@ -200,7 +212,7 @@ ${PACKS.map((p, i) => [p, i]).filter(x => x[0][5] === tab).map(([p, i]) => { con
 library: () => `<div class="top"><span class="t" style="font-size:20px">คลังของฉัน</span></div><div class="pad"><span class="t" style="font-size:17px">ใบงานที่บันทึก</span>${S.lib.slice().reverse().map(l => `<div class="card row sb"><div><div style="font-weight:500">${esc(l[0])}</div><div class="mut">${esc(l[1])}</div></div><button class="btn s" data-go="print">พิมพ์</button></div>`).join('')}
 <span class="t" style="font-size:17px">ที่ซื้อแล้ว</span>${S.owned.length ? S.owned.map(i => `<div class="card"><div style="font-weight:500">${esc(PACKS[i][0])}</div><div class="mut">${PACKS[i][5]} · ${esc(PACKS[i][1])}</div></div>`).join('') : '<p class="mut" style="margin:0">ยังไม่มี ลองดูในร้าน</p>'}</div>` + nav('library'),
 catalog: () => { const units = (CAT[S.catG] || {})[S.catS];
-return top('คลังเนื้อหา') + `<div class="pad"><span class="mut" style="margin:0">เลือกชั้น → วิชา → เรื่อง แล้วสร้างใบงานได้ทันที</span>
+return top('คลังเนื้อหา') + `<div class="pad">${steps(1)}<span class="mut" style="margin:0">เลือกชั้น → วิชา → เรื่อง แล้วสร้างใบงานได้ทันที</span>
 <div class="scroll">${Object.keys(CAT).map(g => `<button class="chip ${g === S.catG ? 'on' : ''}" data-a="catG" data-v="${g}">${g}</button>`).join('')}</div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${SUBJ.map(x => { const has = !!(CAT[S.catG] || {})[x[0]], on = x[0] === S.catS; return `<button data-a="catS" data-v="${x[0]}" style="min-height:56px;border-radius:12px;border:2px solid ${on ? x[2] : 'transparent'};background:${x[3]};color:${x[2]};font-size:14px;line-height:1.3;opacity:${has ? 1 : .6}">${x[1]}${has ? '' : '<br><span style=\"font-size:11px\">เร็ว ๆ นี้</span>'}</button>`; }).join('')}</div>
 ${units ? units.map(([u, topics], ui) => `<div class="card" style="display:flex;flex-direction:column;gap:2px"><div class="t" style="font-size:16px">${esc(u)}</div>${topics.map(([n, ti], k) => `<button data-a="pickTopic" data-v="${ti}" data-n="${esc(n)}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 0;min-height:52px"><span><span style="display:block;font-weight:500">${esc(n)}</span><span class="mut" style="font-size:12px">ตัวชี้วัด ${code(S.catS, S.catG, ui, k)} · ${esc(T[ti][0])} · ${locked(ti) ? 'สมาชิก' : 'ฟรี'}</span></span><span style="color:var(--b);font-size:20px" aria-hidden="true">›</span></button>`).join('')}</div>`).join('') : '<div class="card mut">วิชานี้กำลังจัดทำ · ครูกด "ขอใบงาน" ใน LINE เพื่อบอกเรื่องที่อยากได้ก่อนได้</div>'}
