@@ -53,7 +53,7 @@ input[type=text]{height:46px;border:1px solid #D0D5DD;border-radius:10px;padding
 {
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const S = { scr: 'home', hist: [], member: false, subj: 'ทั้งหมด', type: 0, look: 0, school: 'โรงเรียนบ้านตัวอย่าง', teacher: 'ครูสมใจ', grade: 'ป.1', count: 12, unique: true, page: 0, seed: 1, answers: false, qs: null, lib: [['บวกเลข ป.1/2 สัปดาห์ที่ 3', 'เติมคำตอบ · 32 ชุดไม่ซ้ำ']], owned: [], pay: null, game: { q: 0, red: 0, blue: 0, shown: false }, freeG: 'ทั้งหมด', catG: 'ป.1', catS: 'คณิต', topic: '', q: '', shopTab: 0, agree: true, from: null };
+const S = { scr: 'home', hist: [], member: false, subj: 'ทั้งหมด', type: 0, look: 0, school: 'โรงเรียนบ้านตัวอย่าง', teacher: 'ครูสมใจ', grade: 'ป.1', count: 12, unique: true, page: 0, seed: 1, answers: false, qs: null, lib: [['บวกเลข ป.1/2 สัปดาห์ที่ 3', 'เติมคำตอบ · 32 ชุดไม่ซ้ำ']], owned: [], pay: null, game: { q: 0, red: 0, blue: 0, shown: false }, freeG: 'ทั้งหมด', catG: 'ป.1', catS: 'คณิต', topic: '', q: '', fG: 'ทั้งหมด', fS: 'ทั้งหมด', fU: 'ทั้งหมด', shopTab: 0, agree: true, from: null };
 const T = [
 ['เติมคำตอบ', 'คณิต', 'lines', 'เติมคำตอบให้ถูกต้อง', 'add'], ['วงกลมคำตอบ', 'คณิต', 'circles', 'วงกลมล้อมรอบคำตอบที่ถูกต้อง', 'add'], ['จับคู่', 'คณิต', 'match', 'โยงเส้นจับคู่โจทย์กับคำตอบ', 'add'],
 ['บวกสามจำนวน', 'คณิต', 'lines', 'หาผลบวกแล้วเขียนคำตอบลงในช่องว่าง', 'add3'], ['โจทย์ปัญหา', 'คณิต', 'word', 'อ่านโจทย์ เขียนประโยคสัญลักษณ์และคำตอบ', 'word'], ['นับภาพเติมจำนวน', 'คณิต', 'count', 'นับจำนวนจุดแล้วเขียนตัวเลข', 'count'],
@@ -77,6 +77,12 @@ const findTopics = (q) => { q = q.trim().toLowerCase(); if (!q) return []; const
 return ALL.filter(x => { const hay = (x.g + ' ' + x.sj + ' ' + x.u + ' ' + x.n + ' ' + T[x.ti][0] + ' ' + x.c).toLowerCase(); return words.every(w => hay.includes(w)); }).slice(0, 20); };
 const resultsHTML = () => { const r = findTopics(S.q || ''); if (!(S.q || '').trim()) return ''; if (!r.length) return `<div class="card mut">ไม่พบ "${esc(S.q)}" · ลองคำอื่น เช่น บวก สระ A–Z หรือ ป.1 · หรือ<button data-go="line" style="border:0;background:none;color:var(--b);padding:0 4px;font-weight:600">ขอใบงานเรื่องนี้</button></div>`;
 return `<span class="lbl">พบ ${r.length} เรื่อง</span><div class="card" style="padding:4px 14px">${r.map((x, i) => `<button data-a="pickTopic" data-v="${x.ti}" data-n="${esc(x.n)}" data-g="${esc(x.g)}" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;${i ? 'border-top:1px solid var(--line);' : ''}background:none;padding:12px 0;min-height:52px"><span><span style="display:block;font-weight:600">${esc(x.n)}</span><span class="mut" style="font-size:12px">${esc(x.g)} · ${esc(x.sj)} · ${esc(x.u)} · ${x.c}</span></span><span style="color:var(--b);font-size:20px" aria-hidden="true">›</span></button>`).join('')}</div>`; };
+const filtered = () => { const words = (S.q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+return ALL.filter(x => (S.fG === 'ทั้งหมด' || x.g === S.fG) && (S.fS === 'ทั้งหมด' || x.sj === S.fS) && (S.fU === 'ทั้งหมด' || x.u === S.fU) && words.every(w => (x.g + ' ' + x.sj + ' ' + x.u + ' ' + x.n + ' ' + T[x.ti][0] + ' ' + x.c).toLowerCase().includes(w))); };
+const listHTML = () => { const r = filtered(); if (!r.length) return `<div class="card mut">ไม่พบเรื่องที่ตรงกับตัวกรอง · ลองเปลี่ยนตัวเลือก หรือ<button data-go="line" style="border:0;background:none;color:var(--b);padding:0 4px;font-weight:600">ขอใบงานเรื่องนี้</button></div>`;
+const groups = []; r.forEach(x => { const key = x.g + ' · ' + x.sj + ' · ' + x.u; let gp = groups.find(z => z.key === key); if (!gp) groups.push(gp = { key, items: [] }); gp.items.push(x); });
+return `<span class="lbl">พบ ${r.length} เรื่อง</span>` + groups.map(gp => `<div class="card" style="padding:12px 14px 4px"><div style="font-size:13px;font-weight:600;color:var(--b)">${esc(gp.key)}</div>${gp.items.map(x => `<button data-a="pickTopic" data-v="${x.ti}" data-n="${esc(x.n)}" data-g="${esc(x.g)}" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-top:1px solid var(--line);margin-top:8px;background:none;padding:10px 0;min-height:52px"><span><span style="display:block;font-weight:600">${esc(x.n)}</span><span class="mut" style="font-size:12px">ตัวชี้วัด ${x.c} · ${esc(T[x.ti][0])} · ${locked(x.ti) ? 'สมาชิก' : 'ฟรี'}</span></span><span style="color:var(--b);font-size:20px" aria-hidden="true">›</span></button>`).join('')}</div>`).join(''); };
+const sel = (id, label, cur, opts) => `<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut)">${label}<select id="${id}" style="height:46px;border:1px solid ${cur !== 'ทั้งหมด' ? 'var(--b)' : '#D0D5DD'};border-radius:10px;padding:0 8px;font-size:15px;background:#fff;color:var(--ink);width:100%">${['ทั้งหมด'].concat(opts).map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
 const searchBox = (ph) => `<label style="position:relative;display:block"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);display:flex">${I('search', 20)}</span><input type="search" id="q" value="${esc(S.q || '')}" placeholder="${ph}" aria-label="ค้นหาใบงาน" autocomplete="off" style="width:100%;height:48px;border:1px solid #D0D5DD;border-radius:12px;padding:0 12px 0 42px;font-size:16px;background:#fff"></label>`;
 const freeRank = (i) => T.filter((t, j) => t[1] === T[i][1] && j < i).length;
 const locked = (i) => !S.member && freeRank(i) > 1;
@@ -219,12 +225,14 @@ ${PACKS.map((p, i) => [p, i]).filter(x => x[0][5] === tab).map(([p, i]) => { con
 <p class="mut" style="text-align:center">ชื่อชุดและราคาเป็นตัวอย่าง</p></div>` + nav('shop'); },
 library: () => `<div class="top"><span class="t" style="font-size:20px">คลังของฉัน</span></div><div class="pad"><span class="t" style="font-size:17px">ใบงานที่บันทึก</span>${S.lib.slice().reverse().map(l => `<div class="card row sb"><div><div style="font-weight:500">${esc(l[0])}</div><div class="mut">${esc(l[1])}</div></div><button class="btn s" data-go="print">พิมพ์</button></div>`).join('')}
 <span class="t" style="font-size:17px">ที่ซื้อแล้ว</span>${S.owned.length ? S.owned.map(i => `<div class="card"><div style="font-weight:500">${esc(PACKS[i][0])}</div><div class="mut">${PACKS[i][5]} · ${esc(PACKS[i][1])}</div></div>`).join('') : '<p class="mut" style="margin:0">ยังไม่มี ลองดูในร้าน</p>'}</div>` + nav('library'),
-catalog: () => { const units = (CAT[S.catG] || {})[S.catS];
-return top('คลังเนื้อหา') + `<div class="pad">${steps(1)}${searchBox('ค้นหา เช่น บวก, สระ, ป.1, ค 1.2')}<div id="results" style="display:flex;flex-direction:column;gap:10px">${resultsHTML()}</div><div id="browse" style="display:${(S.q || '').trim() ? 'none' : 'flex'};flex-direction:column;gap:14px"><span class="lbl">หรือเลือกตามหมวด: ชั้น → วิชา → เรื่อง</span>
-<div class="scroll">${Object.keys(CAT).map(g => `<button class="chip ${g === S.catG ? 'on' : ''}" data-a="catG" data-v="${g}">${g}</button>`).join('')}</div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${SUBJ.map(x => { const has = !!(CAT[S.catG] || {})[x[0]], on = x[0] === S.catS; return `<button data-a="catS" data-v="${x[0]}" style="min-height:56px;border-radius:12px;border:2px solid ${on ? x[2] : 'transparent'};background:${x[3]};color:${x[2]};font-size:14px;line-height:1.3;opacity:${has ? 1 : .6}">${x[1]}${has ? '' : '<br><span style=\"font-size:11px\">เร็ว ๆ นี้</span>'}</button>`; }).join('')}</div>
-${units ? units.map(([u, topics], ui) => `<div class="card" style="display:flex;flex-direction:column;gap:2px"><div class="t" style="font-size:16px">${esc(u)}</div>${topics.map(([n, ti], k) => `<button data-a="pickTopic" data-v="${ti}" data-n="${esc(n)}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 0;min-height:52px"><span><span style="display:block;font-weight:500">${esc(n)}</span><span class="mut" style="font-size:12px">ตัวชี้วัด ${code(S.catS, S.catG, ui, k)} · ${esc(T[ti][0])} · ${locked(ti) ? 'สมาชิก' : 'ฟรี'}</span></span><span style="color:var(--b);font-size:20px" aria-hidden="true">›</span></button>`).join('')}</div>`).join('') : '<div class="card mut">วิชานี้กำลังจัดทำ · ครูกด "ขอใบงาน" ใน LINE เพื่อบอกเรื่องที่อยากได้ก่อนได้</div>'}
-</div><p class="mut" style="margin:0">ชื่อหน่วยและรหัสตัวชี้วัดในต้นแบบเป็นตัวอย่าง ยังไม่ได้ตรวจกับหลักสูตรจริง</p></div>` + nav('templates'); },
+catalog: () => { const units = [...new Set(ALL.filter(x => (S.fG === 'ทั้งหมด' || x.g === S.fG) && (S.fS === 'ทั้งหมด' || x.sj === S.fS)).map(x => x.u))];
+const any = S.fG !== 'ทั้งหมด' || S.fS !== 'ทั้งหมด' || S.fU !== 'ทั้งหมด' || (S.q || '').trim();
+return top('คลังเนื้อหา') + `<div class="pad">${steps(1)}${searchBox('ค้นหา เช่น บวก, สระ, ค 1.2')}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${sel('fG', 'ระดับชั้น', S.fG, Object.keys(CAT))}${sel('fS', 'วิชา', S.fS, ['คณิต', 'ภาษาไทย', 'อังกฤษ'])}</div>
+${sel('fU', 'หน่วยการเรียนรู้', S.fU, units)}
+${any ? '<button class="chip" data-a="clearF" style="align-self:flex-start">ล้างตัวกรองทั้งหมด</button>' : ''}
+<div id="results" style="display:flex;flex-direction:column;gap:10px">${listHTML()}</div>
+<p class="mut" style="margin:0;font-size:12px">วิทยาศาสตร์และสังคมศึกษา กำลังจัดทำ · ชื่อหน่วยและรหัสตัวชี้วัดในต้นแบบเป็นตัวอย่าง ยังไม่ได้ตรวจกับหลักสูตรจริง</p></div>` + nav('templates'); },
 line: () => top('เพิ่มเพื่อน LINE') + `<div class="pad" style="align-items:center;text-align:center"><div style="background:#06C755;color:#fff;border-radius:20px;padding:20px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><span class="t" style="font-size:22px">ฝึกเก่ง LINE Official</span>${QRL(180)}<span style="font-size:15px">LINE ID: @fukkeng (ตัวอย่าง)</span></div>
 <div class="card" style="width:100%;text-align:left;display:flex;flex-direction:column;gap:8px"><span class="t" style="font-size:17px">เพิ่มเพื่อนแล้วได้อะไร</span>${['แจ้งใบงานและเกมใหม่ทุกสัปดาห์', 'ขอใบงานเรื่องที่อยากได้ ทีมงานทำให้', 'กดเมนูเปิดระบบได้ทันที ไม่ต้องจำลิงก์', 'ถามปัญหาและแจ้งโจทย์ผิดได้ตลอด'].map(x => `<div class="row" style="align-items:flex-start"><span style="color:#16A34A;font-weight:500">✓</span><span>${x}</span></div>`).join('')}</div>
 <button class="btn g" data-a="addLine" style="width:100%">เพิ่มเพื่อน LINE</button><button class="btn o s" data-a="askSheet" style="width:100%">ขอใบงานเรื่องที่อยากได้</button><p class="mut" style="margin:0">QR และ LINE ID ในต้นแบบเป็นตัวอย่าง สแกนแล้วยังไม่เปิด LINE จริง</p></div>`,
@@ -263,6 +271,7 @@ gPick: () => { S.game.shown = true; render(); },
 gRed: () => { S.game.red++; S.game.q++; S.game.shown = false; render(); }, gBlue: () => { S.game.blue++; S.game.q++; S.game.shown = false; render(); },
 gNext: () => { S.game.q++; S.game.shown = false; render(); }, gameReset: () => { S.game = { q: 0, red: 0, blue: 0, shown: false }; render(); },
 logout: () => { S.hist = []; go('home', false); },
+clearF: () => { S.fG = S.fS = S.fU = 'ทั้งหมด'; S.q = ''; render(); },
 catG: (v) => { S.catG = v; render(); }, catS: (v) => { S.catS = v; render(); },
 pickTopic: (v, el) => { S.type = +v; S.grade = el.dataset.g || S.catG; if (el.dataset.g) S.catG = el.dataset.g; S.topic = el.dataset.n; S.subj = T[+v][1]; resetQs(); go('templates'); },
 addLine: () => toast('ในระบบจริงจะเปิดแอป LINE เพื่อเพิ่มเพื่อน'), askSheet: () => toast('ในระบบจริงจะเปิดแชต LINE ให้พิมพ์ขอใบงาน'),
@@ -274,11 +283,14 @@ const a = e.target.closest('[data-a]'); if (a && A[a.dataset.a]) A[a.dataset.a](
 });
 document.addEventListener('input', (e) => {
 if (e.target.id !== 'q') return; S.q = e.target.value;
-const r = $('#results'), b = $('#browse'); if (r) { r.innerHTML = resultsHTML(); if (b) b.style.display = S.q.trim() ? 'none' : 'flex'; }
+const r = $('#results'); if (r) r.innerHTML = S.scr === 'catalog' ? listHTML() : resultsHTML();
 });
 document.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.id === 'homeSearch') go('catalog'); });
 document.addEventListener('keydown', (e) => { if (e.target.id === 'q' && e.key === 'Enter' && S.scr === 'teacher') { e.preventDefault(); go('catalog'); } });
 document.addEventListener('change', (e) => {
+if (e.target.id === 'fG') { S.fG = e.target.value; S.fU = 'ทั้งหมด'; render(); return; }
+if (e.target.id === 'fS') { S.fS = e.target.value; S.fU = 'ทั้งหมด'; render(); return; }
+if (e.target.id === 'fU') { S.fU = e.target.value; render(); return; }
 if (e.target.id === 'school') S.school = e.target.value || 'โรงเรียนบ้านตัวอย่าง';
 if (e.target.id === 'teacher') S.teacher = e.target.value || 'ครูสมใจ';
 if (e.target.dataset.q) { const i = +e.target.dataset.q; S.qs[i] = Object.assign({}, S.qs[i], { q: e.target.value }); }
